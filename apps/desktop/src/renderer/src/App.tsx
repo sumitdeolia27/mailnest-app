@@ -1,7 +1,7 @@
 import type { MailView, SearchCriteria } from '@mailnest/core';
 import { ChevronLeft, ChevronRight, FolderMinus, Layers, List, Pencil, RefreshCw, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import type { AccountStatus, GroupSummary, MailItem, MailListing } from '../../shared/api';
+import type { AccountStatus, GroupSummary, MailItem, MailListing, Theme } from '../../shared/api';
 import { GroupDialog, type GroupPrefill } from './components/GroupDialog';
 import { GroupEditDialog } from './components/GroupEditDialog';
 import { GroupMenu } from './components/GroupMenu';
@@ -13,6 +13,7 @@ import { Sidebar, VIEW_NAMES } from './components/Sidebar';
 import { TopBar } from './components/TopBar';
 import { Welcome } from './components/Welcome';
 import { api, ApiError, messageOf, unwrap } from './lib/api';
+import { BlurContext } from './lib/blur';
 import { canGroup, isOwnMail, plural, shortDate } from './lib/format';
 import { hideSplash } from './lib/splash';
 
@@ -58,6 +59,9 @@ export function App() {
   const [toast, setToast] = useState<{ text: string } | null>(null);
   const [syncing, setSyncing] = useState(false);
   const [density, setDensity] = useState<Density>('compact');
+  const [blur, setBlur] = useState(false);
+  const [theme, setTheme] = useState<Theme>('system');
+  useEffect(() => { void unwrap(api.theme()).then(setTheme, () => {}); }, []);
   const [collapsed, setCollapsed] = useState(NARROW.matches);
   const [sideWidth, setSideWidth] = useState<number>(SIDE.start);
   const scroller = useRef<HTMLDivElement>(null);
@@ -269,6 +273,14 @@ export function App() {
     return on ? 'Notifications are on' : 'Notifications are off';
   });
 
+  const chooseTheme = (next: Theme) => {
+    setTheme(next);
+    void unwrap(api.setTheme({ theme: next })).then(setTheme, (reason: unknown) => {
+      setToast({ text: messageOf(reason) });
+      void unwrap(api.theme()).then(setTheme, () => {});
+    });
+  };
+
   const setShowCodes = (on: boolean) => run(async () => {
     await unwrap(api.setShowCodes({ on }));
     setAccount(await unwrap(api.accountStatus()));
@@ -335,7 +347,8 @@ export function App() {
   else if (view.kind === 'review' && rows.length) note = 'More than one group matches these messages. Select them and choose Add to group.';
 
   return (
-    <div className="app" data-density={density} data-collapsed={collapsed || undefined} style={{ '--side-open': `${sideWidth}px` } as CSSProperties}>
+    <BlurContext value={blur}>
+    <div className="app" data-density={density} data-collapsed={collapsed || undefined} data-blur={blur || undefined} style={{ '--side-open': `${sideWidth}px` } as CSSProperties}>
       <Sidebar
         view={search || settings ? null : view}
         listing={listing}
@@ -359,8 +372,12 @@ export function App() {
           <SettingsView
             account={account}
             density={density}
+            blur={blur}
+            theme={theme}
             syncedCount={listing?.syncedCount ?? 0}
             onDensity={setDensity}
+            onBlur={setBlur}
+            onTheme={chooseTheme}
             onAutomatic={setAutomatic}
             onNotifications={setNotifications}
             onShowCodes={setShowCodes}
@@ -509,5 +526,6 @@ export function App() {
       )}
       <div className="toast-area" role="status">{toast && <p className="toast">{toast.text}</p>}</div>
     </div>
+    </BlurContext>
   );
 }
