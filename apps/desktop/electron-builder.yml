@@ -1,0 +1,48 @@
+# Builds the Windows installer: npm run package
+appId: app.mailnest.desktop
+productName: MailNest
+copyright: MailNest
+directories:
+  output: release
+  buildResources: resources
+# Everything MailNest runs is bundled into out/, so no node_modules are shipped.
+files:
+  - out/**/*
+  - package.json
+# Windows reads the taskbar and notification icons from a real file, not from inside the app archive.
+extraResources:
+  - from: resources
+    to: icons
+    filter: [icon.ico, icon.png, icon-dark.ico, icon-dark.png]
+asar: true
+npmRebuild: false
+# Locks the packaged app down: it can't be run as plain Node, debugged from the command line,
+# or loaded from anything but its own checked archive.
+electronFuses:
+  runAsNode: false
+  enableCookieEncryption: true
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  enableEmbeddedAsarIntegrityValidation: true
+  onlyLoadAppFromAsar: true
+  grantFileProtocolExtraPrivileges: false
+win:
+  executableName: MailNest
+  icon: resources/icon.ico
+  target:
+    - target: nsis
+      arch: [x64]
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: MailNest
+  installerIcon: resources/icon.ico
+  uninstallerIcon: resources/icon.ico
+  artifactName: MailNest-Setup-${version}.exe
+  # Removes the mailnest:// link type the app registers for its Open MailNest button.
+  include: resources/installer.nsh
+  # Uninstalling keeps the encrypted sign-in, groups and saved mail, unless the person removes the folder.
+  deleteAppDataOnUninstall: false

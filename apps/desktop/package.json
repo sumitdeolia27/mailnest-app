@@ -1,0 +1,33 @@
+{
+  "name": "@mailnest/desktop",
+  "productName": "MailNest",
+  "version": "0.1.0",
+  "description": "Desktop Gmail client with expandable service and topic groups",
+  "author": "MailNest",
+  "private": true,
+  "main": "./out/main/index.js",
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "preview": "electron-vite preview --skipBuild",
+    "package": "electron-builder --win --publish never"
+  },
+  "devDependencies": {
+    "@fontsource-variable/figtree": "5.3.1",
+    "@mailnest/core": "0.1.0",
+    "@mailnest/demo-provider": "0.1.0",
+    "@mailnest/gmail-provider": "0.1.0",
+    "@mailnest/provider-contract": "0.1.0",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0",
+    "electron-vite": "6.0.0",
+    "lucide-react": "1.94.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "vite": "8.4.5",
+    "zod": "4.6.7"
+  }
+}
