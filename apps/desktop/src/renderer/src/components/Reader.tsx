@@ -69,31 +69,31 @@ export function Reader({ messageId, revision, live, groups, previousId, nextId, 
       {!shown && !error && <div className="state" role="status"><p>Loading message</p></div>}
       {shown && (
         <article className="message">
-          <h1 ref={heading} tabIndex={-1}>{subjectLabel(shown.item.subject)}</h1>
+          <h1 ref={heading} tabIndex={-1}><span className="private">{subjectLabel(shown.item.subject)}</span></h1>
           <p className="grouping">
             {shown.item.groupName ? <span className="group-tag">{shown.item.groupName}</span> : 'Not in a group. '}
-            {shown.item.reason}.
+            <span className="private">{shown.item.reason}</span>.
           </p>
           <div className="envelope">
-            <span className={`tile ${toneClass(senderLabel(shown.item.from))}`} aria-hidden="true">{initial(senderLabel(shown.item.from))}</span>
+            <span className={`tile private ${toneClass(senderLabel(shown.item.from))}`} aria-hidden="true">{initial(senderLabel(shown.item.from))}</span>
             <div>
               <p className="from">
-                {shown.item.from.name && <strong>{shown.item.from.name}</strong>}
-                <span className="address">{shown.item.from.address ?? 'No sender address'}</span>
+                {shown.item.from.name && <strong className="private">{shown.item.from.name}</strong>}
+                <span className="address private">{shown.item.from.address ?? 'No sender address'}</span>
               </p>
-              <p className="to">to {shown.item.to.join(', ') || 'unknown recipient'}</p>
+              <p className="to">to <span className="private">{shown.item.to.join(', ') || 'unknown recipient'}</span></p>
             </div>
             <time dateTime={new Date(shown.item.internalDateMs).toISOString()}>{fullDate(shown.item.internalDateMs)}</time>
           </div>
           {shown.code && <CodeBox key={shown.item.id} code={shown.code} />}
-          <div className="body-text">{shown.bodyText || <span className="muted">This message has no text.</span>}</div>
+          <div className="body-text">{shown.bodyText ? <span className="private">{shown.bodyText}</span> : <span className="muted">This message has no text.</span>}</div>
           {live && <p className="hint plain-note">Shown as plain text, without links or pictures.</p>}
           {shown.attachments.length > 0 && (
             <section className="attachments">
               <h2>Attachments</h2>
               <ul>
                 {shown.attachments.map((file) => (
-                  <li key={file.id}><Paperclip size={16} aria-hidden="true" /><span>{file.filename}</span><span className="muted">{fileSize(file.sizeBytes)}</span></li>
+                  <li key={file.id}><Paperclip size={16} aria-hidden="true" /><span className="private">{file.filename}</span><span className="muted">{fileSize(file.sizeBytes)}</span></li>
                 ))}
               </ul>
               <p className="hint">{live ? 'MailNest can’t download files yet. Open this message in Gmail to get them.' : 'Sample names only. Demo messages have no files to download.'}</p>
@@ -125,7 +125,7 @@ function CodeBox({ code }: { code: string }) {
     <section className="code-box" aria-label="One-time code">
       <div>
         <span className="code-label">Code in this message</span>
-        <span className="code-value">{code}</span>
+        <span className="code-value private">{code}</span>
       </div>
       <button className="primary" onClick={() => void copy()}>
         {state === 'copied' ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
