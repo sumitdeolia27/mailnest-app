@@ -125,7 +125,7 @@ export function TopBar({ view, account, search, onSearch, onClear, onCreateGroup
         )}
       </div>
       <div className="topbar-end">
-        <span className="demo-note">{account.mode === 'gmail' ? account.email : 'Demo mail, not connected to Gmail'}</span>
+        <span className="demo-note">{account.mode === 'gmail' ? <span className="private">{account.email}</span> : 'Demo mail, not connected to Gmail'}</span>
         <button className="icon-button" onClick={onSettings} aria-label="Settings"><Settings size={18} /></button>
       </div>
     </header>

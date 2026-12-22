@@ -103,7 +103,7 @@ export function GroupDialog({ prefill, onClose, onCreated, saved }: Props) {
           {limit ? <p className="problem">{limit}</p> : !hasRules || !preview ? <p>Add a sender to see which messages match.</p> : (
             <>
               <h3>{preview.matched ? `${plural(preview.matched, 'message')} will join this group` : 'No synced messages match yet'}</h3>
-              <ul>{preview.examples.map((item) => <li key={item.id}><strong>{subjectLabel(item.subject)}</strong> {senderLabel(item.from)}</li>)}</ul>
+              <ul>{preview.examples.map((item) => <li key={item.id}><strong className="private">{subjectLabel(item.subject)}</strong> <span className="private">{senderLabel(item.from)}</span></li>)}</ul>
               {preview.leaving.map(({ groupName, count }) => <p key={groupName} className="problem">{plural(count, 'message')} will leave {groupName}.</p>)}
               {preview.toReview > 0 && <p className="problem">{plural(preview.toReview, 'message')} will move to Needs review because two groups match equally.</p>}
             </>
