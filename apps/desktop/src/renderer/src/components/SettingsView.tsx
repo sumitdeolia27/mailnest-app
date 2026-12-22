@@ -1,5 +1,5 @@
 import { ArrowLeft } from 'lucide-react';
-import type { AccountStatus } from '../../../shared/api';
+import type { AccountStatus, Theme } from '../../../shared/api';
 import { plural } from '../lib/format';
 
 export type Density = 'compact' | 'comfortable';
@@ -7,8 +7,12 @@ export type Density = 'compact' | 'comfortable';
 interface Props {
   account: AccountStatus;
   density: Density;
+  blur: boolean;
+  theme: Theme;
   syncedCount: number;
   onDensity(density: Density): void;
+  onBlur(on: boolean): void;
+  onTheme(theme: Theme): void;
   onAutomatic(on: boolean): void;
   onRestoreGroups(): void;
   onNotifications(on: boolean): void;
@@ -19,7 +23,7 @@ interface Props {
   onBack(): void;
 }
 
-export function SettingsView({ account, density, syncedCount, onDensity, onAutomatic, onRestoreGroups, onNotifications, onShowCodes, onKeepAll, onLeaveDemo, onDisconnect, onBack }: Props) {
+export function SettingsView({ account, density, blur, theme, syncedCount, onDensity, onBlur, onTheme, onAutomatic, onRestoreGroups, onNotifications, onShowCodes, onKeepAll, onLeaveDemo, onDisconnect, onBack }: Props) {
   return (
     <section className="panel settings" aria-labelledby="settings-title">
       <div className="toolbar">
@@ -28,6 +32,15 @@ export function SettingsView({ account, density, syncedCount, onDensity, onAutom
       </div>
       <div className="settings-body">
         <fieldset>
+          <legend>Appearance</legend>
+          {([['system', 'System default'], ['light', 'Light'], ['dark', 'Dark']] as const).map(([value, label]) => (
+            <label key={value} className="check">
+              <input type="radio" name="theme" checked={theme === value} onChange={() => onTheme(value)} />{label}
+            </label>
+          ))}
+          <p className="hint">System default follows the light or dark app mode set in Windows. MailNest remembers your choice.</p>
+        </fieldset>
+        <fieldset>
           <legend>List spacing</legend>
           {([['compact', 'Compact, fits more messages'], ['comfortable', 'Comfortable']] as const).map(([value, label]) => (
             <label key={value} className="check">
@@ -35,6 +48,14 @@ export function SettingsView({ account, density, syncedCount, onDensity, onAutom
             </label>
           ))}
           <p className="hint">Press Ctrl and + or − to make everything larger or smaller.</p>
+        </fieldset>
+        <fieldset>
+          <legend>Screenshots</legend>
+          <label className="check">
+            <input type="checkbox" checked={blur} onChange={(event) => onBlur(event.target.checked)} />
+            Blur private details
+          </label>
+          <p className="hint">Senders, subjects, previews, message text, one-time codes and your address are drawn blurred, so you can share a screenshot. Group names stay readable. This only changes the screen: nothing in MailNest or Gmail changes, and it turns off when MailNest closes.</p>
         </fieldset>
         <fieldset>
           <legend>Groups</legend>
@@ -92,7 +113,7 @@ export function SettingsView({ account, density, syncedCount, onDensity, onAutom
           <>
             <section>
               <h2>Account</h2>
-              <p>Connected to {account.email}. {plural(syncedCount, 'message')} loaded. MailNest can read your mail, but it can’t send, delete or change anything.</p>
+              <p>Connected to <span className="private">{account.email}</span>. {plural(syncedCount, 'message')} loaded. MailNest can read your mail, but it can’t send, delete or change anything.</p>
               <button className="secondary" onClick={onDisconnect}>Disconnect Gmail</button>
               <p className="hint">Disconnecting clears the mail and groups in MailNest and withdraws its access at Google. Nothing in Gmail is deleted.</p>
             </section>
