@@ -151,6 +151,10 @@ input[type='checkbox']:disabled { opacity: .45; }
 /* Every group folder has the same calm colour, so names stand out rather than colours. */
 .folder { flex: none; color: var(--folder); fill: currentColor; }
 .tile { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border-radius: 50%; background: oklch(.62 .13 var(--tone)); color: #fff; font-size: 16px; font-weight: 600; }
+/* Blur private details (Settings → Screenshots). Characters are drawn as discs before the blur,
+   so no letter or digit of a private detail ever reaches the screen or a screenshot. */
+[data-blur] .private { -webkit-text-security: disc; filter: blur(4px); user-select: none; }
+
 .tone-0 { --tone: 262; }
 .tone-1 { --tone: 28; }
 .tone-2 { --tone: 160; }
