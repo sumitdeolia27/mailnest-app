@@ -2,6 +2,9 @@ node_modules/
 out/
 dist/
 release/
+# Installers go to GitHub Releases, never into the code.
+*.exe
+*.blockmap
 test-results/
 playwright-report/
 *.log
