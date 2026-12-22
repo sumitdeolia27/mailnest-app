@@ -24,6 +24,8 @@ export const CHANNELS = {
   accountKeepAll: 'account.keepAll',
   accountShowCodes: 'account.showCodes',
   codeCopy: 'code.copy',
+  appTheme: 'app.theme',
+  appSetTheme: 'app.setTheme',
 } as const;
 
 /** The one message the main process may send. It carries no data: the renderer asks for what it needs. */

@@ -46,3 +46,6 @@ export const deleteSchema = z.strictObject({ groupId: id });
 export const copyCodeSchema = z.strictObject({ code: z.string().regex(/^[A-Za-z0-9]{3,12}$/) });
 export const openSetupSchema = z.strictObject({ page: z.enum(SETUP_PAGES) });
 export const noInputSchema = z.undefined();
+/** How MailNest looks: like Windows' app mode, or always light or dark. */
+export const THEMES = ['system', 'light', 'dark'] as const;
+export const themeSchema = z.strictObject({ theme: z.enum(THEMES) });

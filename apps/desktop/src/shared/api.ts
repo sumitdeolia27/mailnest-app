@@ -3,8 +3,10 @@ import type { ProblemKind } from '@mailnest/provider-contract';
 import type { z } from 'zod';
 import type {
   assignSchema, automaticSchema, copyCodeSchema, deleteSchema, draftSchema, getRequestSchema, listRequestSchema, openSetupSchema, removeSchema, renameSchema,
+  THEMES, themeSchema,
 } from './schemas';
 
+export type Theme = (typeof THEMES)[number];
 export type ListRequest = z.infer<typeof listRequestSchema>;
 export type GroupDraftRequest = z.infer<typeof draftSchema>;
 
@@ -125,6 +127,10 @@ export interface MailNestApi {
   setKeepAllMail(request: z.infer<typeof automaticSchema>): Promise<Result<boolean>>;
   setShowCodes(request: z.infer<typeof automaticSchema>): Promise<Result<boolean>>;
   copyCode(request: z.infer<typeof copyCodeSchema>): Promise<Result<true>>;
+  /** The look chosen in Settings. */
+  theme(): Promise<Result<Theme>>;
+  /** Changes the look at once and remembers it for next time. */
+  setTheme(request: z.infer<typeof themeSchema>): Promise<Result<Theme>>;
   /** Tells the page to ask again. Returns a function that stops listening. */
   onChanged(listener: () => void): () => void;
 }
