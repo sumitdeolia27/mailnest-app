@@ -1,4 +1,6 @@
-import { resolve } from 'node:path';
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
 import { VIEW_KINDS } from '@mailnest/core';
 import { createDemoProvider } from '@mailnest/demo-provider';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -6,6 +8,7 @@ import fixture from '../../packages/demo-provider/src/demo-mail.json';
 import { resolveAppFile, serveAppFile } from '../../apps/desktop/src/main/app-protocol';
 import { registerIpc } from '../../apps/desktop/src/main/ipc';
 import { MailService } from '../../apps/desktop/src/main/mail-service';
+import { readTheme, writeTheme } from '../../apps/desktop/src/main/theme-file';
 import type { MailListing, Result } from '../../apps/desktop/src/shared/api';
 import { CHANNELS } from '../../apps/desktop/src/shared/channels';
 
@@ -124,7 +127,7 @@ describe('IPC', () => {
   const setup = (trusted = true) => {
     const handlers = new Map<string, Handler>();
     const service = new MailService({ createDemo: createDemoProvider });
-    registerIpc({ handle: (channel, handler) => void handlers.set(channel, handler as Handler) }, service, { pickSignInFile: async () => null, openInBrowser: async () => {}, copyText: () => {} }, () => trusted);
+    registerIpc({ handle: (channel, handler) => void handlers.set(channel, handler as Handler) }, service, { pickSignInFile: async () => null, openInBrowser: async () => {}, copyText: () => {}, theme: () => 'system', setTheme: (theme) => theme }, () => trusted);
     return { service, handlers, call: (channel: string, input?: unknown) => handlers.get(channel)!({}, input) };
   };
 
@@ -151,6 +154,36 @@ describe('IPC', () => {
     expect(JSON.stringify(await call(CHANNELS.accountStatus))).not.toContain('private');
     expect(JSON.stringify(log.mock.calls)).not.toContain('private');
     log.mockRestore();
+  });
+  it('takes only the three looks', async () => {
+    const { call } = setup();
+    expect(await call(CHANNELS.appTheme)).toEqual({ ok: true, data: 'system' });
+    expect(await call(CHANNELS.appSetTheme, { theme: 'dark' })).toEqual({ ok: true, data: 'dark' });
+    for (const input of [undefined, {}, { theme: 'blue' }, { theme: 'dark', extra: 1 }, 'dark']) {
+      expect(await call(CHANNELS.appSetTheme, input)).toMatchObject({ ok: false, error: { code: 'invalid_request' } });
+    }
+  });
+});
+
+describe('appearance file', () => {
+  const folder = () => mkdtempSync(join(tmpdir(), 'mailnest-theme-'));
+  it('starts as the Windows look and remembers a choice', () => {
+    const file = join(folder(), 'appearance.json');
+    expect(readTheme(file)).toBe('system');
+    expect(writeTheme(file, 'dark')).toBe(true);
+    expect(readTheme(file)).toBe('dark');
+    expect(writeTheme(file, 'light')).toBe(true);
+    expect(readTheme(file)).toBe('light');
+  });
+  it('falls back to the Windows look when the file is damaged or strange', () => {
+    const file = join(folder(), 'appearance.json');
+    for (const text of ['', 'not json', '{"theme":"blue"}', '[]', 'null']) {
+      writeFileSync(file, text);
+      expect(readTheme(file)).toBe('system');
+    }
+  });
+  it('says so when the choice cannot be saved', () => {
+    expect(writeTheme(join(folder(), 'missing', 'appearance.json'), 'dark')).toBe(false);
   });
 });
 
