@@ -13,6 +13,7 @@ import { EncryptedGroupStore } from './group-store';
 import { EncryptedMailCache } from './mail-cache';
 import { registerIpc, type Desktop } from './ipc';
 import { MailService } from './mail-service';
+import { readTheme, writeTheme } from './theme-file';
 
 // The dev server is honoured only in an unpackaged build.
 const devUrl = app.isPackaged ? undefined : process.env['ELECTRON_RENDERER_URL'];
@@ -69,7 +70,16 @@ const desktop: Desktop = {
     return (await stat(path)).size > LARGEST_SIGN_IN_FILE ? '' : readFile(path, 'utf8');
   },
   openInBrowser: (url) => shell.openExternal(url),
+  theme: () => nativeTheme.themeSource,
+  setTheme(theme) {
+    // The page, the frame and the icons all follow this, as they follow Windows when it is 'system'.
+    nativeTheme.themeSource = theme;
+    if (!writeTheme(themeFile(), theme)) console.error('The appearance choice could not be saved.');
+    return theme;
+  },
 };
+
+const themeFile = () => join(app.getPath('userData'), 'appearance.json');
 
 function createService(): MailService {
   const cipher = {
@@ -113,7 +123,7 @@ function createService(): MailService {
 
 /** The installer copies the icons next to the app, where Windows can read them. */
 const ICONS = app.isPackaged ? join(process.resourcesPath, 'icons') : join(__dirname, '../../resources');
-/** The icon and first paint follow Windows' light or dark app mode, like the page itself. */
+/** The icon and first paint follow the look chosen in Settings, which by default is Windows' app mode, like the page itself. */
 const appIcon = (kind: 'ico' | 'png' = process.platform === 'win32' ? 'ico' : 'png') =>
   join(ICONS, `${nativeTheme.shouldUseDarkColors ? 'icon-dark' : 'icon'}.${kind}`);
 /**
@@ -213,6 +223,8 @@ if (!app.requestSingleInstanceLock()) {
     app.on('will-quit', () => service.close());
     registerIpc(ipcMain, service, desktop, isTrustedFrame);
     buildMenu();
+    // Before the window exists, so the first paint is already in the chosen look.
+    nativeTheme.themeSource = readTheme(themeFile());
     createWindow();
     app.on('activate', () => { if (!window) createWindow(); });
     nativeTheme.on('updated', () => {

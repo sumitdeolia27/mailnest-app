@@ -1,11 +1,11 @@
 import type { IpcMain, IpcMainInvokeEvent } from 'electron';
 import type { z } from 'zod';
-import type { Result } from '../shared/api';
+import type { Result, Theme } from '../shared/api';
 import { CHANNELS } from '../shared/channels';
 import type { SetupPage } from '../shared/limits';
 import {
   assignSchema, automaticSchema, copyCodeSchema, deleteSchema, draftSchema, getRequestSchema, listRequestSchema, noInputSchema, openSetupSchema, removeSchema,
-  renameSchema,
+  renameSchema, themeSchema,
 } from '../shared/schemas';
 import { ServiceError, type MailService } from './mail-service';
 
@@ -17,6 +17,10 @@ export interface Desktop {
   pickSignInFile(): Promise<string | null>;
   openInBrowser(url: string): Promise<void>;
   copyText(text: string): void;
+  /** The look chosen in Settings. */
+  theme(): Theme;
+  /** Changes the look of the window and its frame at once, and remembers it. */
+  setTheme(theme: Theme): Theme;
 }
 
 const SETUP_URLS: Record<SetupPage, string> = {
@@ -82,4 +86,6 @@ export function registerIpc(ipc: Pick<IpcMain, 'handle'>, service: MailService, 
     desktop.copyText(code);
     return true as const;
   });
+  handle(CHANNELS.appTheme, noInputSchema, () => desktop.theme());
+  handle(CHANNELS.appSetTheme, themeSchema, ({ theme }) => desktop.setTheme(theme));
 }
