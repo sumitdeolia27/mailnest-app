@@ -4,6 +4,22 @@ A Windows desktop mail client that gathers related messages into one expandable 
 
 **Status:** the app runs on fictional demo mail or on your own Gmail, read-only. The Gmail connection is tested against a stand-in server and has been used with one real account. Groups and your corrections are saved for your Gmail account, encrypted by Windows; demo groups are not saved. See [the plan](docs/IMPLEMENTATION_PLAN.md) for what comes next.
 
+## Screenshots
+Taken in demo mode, so every message, sender and address in them is fictional.
+
+![MailNest's grouped inbox: three Valorant messages from different senders open as one expandable group](docs/screenshots/grouped-inbox.png)
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/dark-mode.png" alt="The same inbox in dark mode"><br>Dark mode, by choice or following Windows</td>
+    <td width="50%"><img src="docs/screenshots/reader.png" alt="A message open in the reader, with its group and sender domain"><br>A message opens in the reader</td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/new-group.png" alt="The New group form listing the two messages that will join"><br>A new group shows which messages will join before you make it</td>
+    <td width="50%"><img src="docs/screenshots/group-search.png" alt="Groups filtered by name in the sidebar"><br>Find a group by name; drag the sidebar edge to resize it</td>
+  </tr>
+</table>
+
 ## Run it
 Needs Node.js 22.12 or newer. Run these commands in this `mailnest-pc` folder. The product brief and designs it was built from are in the folder above it.
 
@@ -59,6 +75,8 @@ What MailNest does with your mail:
 Ctrl+K searches. Up and Down move between rows, Enter opens a message or group, Esc returns to the list. Ctrl and + or − change the size of everything.
 
 Drag the right edge of the sidebar to make it wider or narrower; drag it far left to fold it to icons, double-click it for the usual width, or focus it and use the arrow keys, Home and End. The width lasts until MailNest closes. The magnifier next to Groups finds a group by name.
+
+Settings → Appearance picks System default (follows Windows' light or dark app mode), Light or Dark; MailNest remembers the choice in `appearance.json` in its data folder. Settings → Screenshots → Blur private details draws senders, subjects, previews, message text, one-time codes and your address blurred, so a screenshot can be shared; group names stay readable, and it turns off when MailNest closes.
 
 ## How it fits together
 The interface runs in a sandbox and can send only the requests listed in `apps/desktop/src/shared/channels.ts`. The main process checks where each request came from and its contents, then asks the mail service. Grouping, sorting and search live in `packages/core`, which knows nothing about Electron or Gmail. `packages/provider-contract` is what any mail source must offer; `packages/gmail-provider` and `packages/demo-provider` implement it. Google sign-in lives in `apps/desktop/src/main/auth`, and its tokens never leave the main process.
