@@ -1,6 +1,7 @@
 import { ChevronRight, Paperclip, Star } from 'lucide-react';
 import type { KeyboardEvent } from 'react';
 import type { ListRow, MailItem } from '../../../shared/api';
+import { useBlur } from '../lib/blur';
 import { dateWithTime, fullDate, personLabel, plural, senderLabel, shortDate, subjectLabel } from '../lib/format';
 
 interface Props {
@@ -64,8 +65,8 @@ export function MailList({ rows, expanded, selected, showGroup, onToggle, onSele
                   <span className="count">{row.count.toLocaleString()}<span className="sr-only"> {row.count === 1 ? 'message' : 'messages'}</span></span>
                 </span>
                 <span className="line">
-                  <span className="subject">{subjectLabel(latest.subject)}</span>
-                  <span className="snippet"> - {senderLabel(latest.from)}</span>
+                  <span className="subject private">{subjectLabel(latest.subject)}</span>
+                  <span className="snippet"> - <span className="private">{senderLabel(latest.from)}</span></span>
                 </span>
                 <span className="extras">{row.unread > 0 && `${row.unread} unread`}</span>
                 <time dateTime={new Date(latest.internalDateMs).toISOString()} title={fullDate(latest.internalDateMs)}>{shortDate(latest.internalDateMs)}</time>
@@ -98,6 +99,7 @@ interface RowProps {
 }
 
 function MessageRow({ item, nested, showGroup, selected, onSelect, onOpen }: RowProps) {
+  const blur = useBlur();
   return (
     <li className={`row${item.unread ? ' unread' : ''}${selected ? ' selected' : ''}`}>
       <input
@@ -115,12 +117,12 @@ function MessageRow({ item, nested, showGroup, selected, onSelect, onOpen }: Row
           {item.starred && <span className="sr-only">Starred</span>}
           {item.labels.includes('draft')
             ? <span className="draft">Draft</span>
-            : <span className="clip" title={item.from.address ?? undefined}>{personLabel(item)}</span>}
+            : <span className="clip private" title={blur ? undefined : item.from.address ?? undefined}>{personLabel(item)}</span>}
         </span>
         <span className="line">
           {showGroup && item.groupName && <span className="group-tag">{item.groupName}</span>}
-          <span className="subject">{subjectLabel(item.subject)}</span>
-          <span className="snippet"> - {item.snippet}</span>
+          <span className="subject private">{subjectLabel(item.subject)}</span>
+          <span className="snippet"> - <span className="private">{item.snippet}</span></span>
         </span>
         <span className="extras">{item.hasAttachments && <Paperclip size={15} role="img" aria-label="Has attachment" />}</span>
         <time dateTime={new Date(item.internalDateMs).toISOString()} title={fullDate(item.internalDateMs)}>
