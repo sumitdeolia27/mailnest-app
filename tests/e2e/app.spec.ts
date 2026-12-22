@@ -1,4 +1,5 @@
-import { enterDemo, expect, groupRow, nested, resize, shot, test } from './fixtures';
+import type { ElectronApplication, Page } from '@playwright/test';
+import { enterDemo, expect, groupRow, launch, nested, resize, shot, test } from './fixtures';
 
 test('welcome is honest about Gmail and the window is locked down', async ({ app, page }) => {
   await expect(page.getByRole('button', { name: 'Connect Gmail' })).toBeFocused();
@@ -8,7 +9,7 @@ test('welcome is honest about Gmail and the window is locked down', async ({ app
     node: typeof (globalThis as Record<string, unknown>)['process'] + typeof (globalThis as Record<string, unknown>)['require'],
     api: Object.keys((globalThis as unknown as { mailnest: object }).mailnest).length,
   }));
-  expect(exposed).toEqual({ node: 'undefinedundefined', api: 25 });
+  expect(exposed).toEqual({ node: 'undefinedundefined', api: 27 });
   const prefs = await app.evaluate(({ BrowserWindow }) => {
     const contents = BrowserWindow.getAllWindows()[0]!.webContents as unknown as { getLastWebPreferences(): Record<string, unknown> };
     const { sandbox, contextIsolation, nodeIntegration } = contents.getLastWebPreferences();
@@ -227,6 +228,84 @@ test('the sidebar drags wider or folds, and groups can be found by name', async 
   await page.keyboard.press('Escape');
   await expect(find).toHaveCount(0);
   await expect(names).toHaveCount(all);
+});
+
+test('blur private details hides senders, subjects and message text but not group names', async ({ page }) => {
+  await enterDemo(page);
+  const hidden = (selector: string) => page.locator(selector).first().evaluate((element) => {
+    const style = getComputedStyle(element);
+    return style.filter.includes('blur') && style.getPropertyValue('-webkit-text-security') === 'disc';
+  });
+
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await page.getByRole('checkbox', { name: 'Blur private details' }).check();
+  await page.getByRole('button', { name: 'Back to mail' }).click();
+  await groupRow(page, 'Valorant').click();
+  await shot(page, '14-blurred-inbox');
+
+  expect(await hidden('.row .subject')).toBe(true);
+  expect(await hidden('.row .snippet .private')).toBe(true);
+  expect(await hidden('.nest-items .sender .clip')).toBe(true);
+  expect(await hidden('.nest > .row .sender .clip')).toBe(false);
+  await expect(page.locator('.nest-items .sender .clip').first()).not.toHaveAttribute('title');
+
+  await nested(page, 'Valorant').nth(1).click();
+  await expect(page.getByRole('heading', { name: 'New account sign-in' })).toBeFocused();
+  expect(await hidden('.message h1 .private')).toBe(true);
+  expect(await hidden('.address')).toBe(true);
+  expect(await hidden('.body-text .private')).toBe(true);
+  expect(await hidden('.group-tag')).toBe(false);
+  await shot(page, '15-blurred-reader');
+
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await page.getByRole('checkbox', { name: 'Blur private details' }).uncheck();
+  await page.getByRole('button', { name: 'Back to mail' }).click();
+  expect(await hidden('.row .subject')).toBe(false);
+});
+
+test('the look can be light, dark or follow Windows, and is remembered after a restart', async ({ app, page, profile, google }) => {
+  const dark = (on: Page) => on.evaluate(() => matchMedia('(prefers-color-scheme: dark)').matches);
+  const background = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  const source = (on: ElectronApplication) => on.evaluate(({ nativeTheme }) => nativeTheme.themeSource);
+  const choice = (name: string) => page.getByRole('radio', { name, exact: true });
+  // Playwright pins the page to light unless told otherwise; the app itself must decide here.
+  await page.emulateMedia({ colorScheme: null });
+
+  await enterDemo(page);
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await expect(choice('System default')).toBeChecked();
+  expect(await source(app)).toBe('system');
+
+  await choice('Dark').check();
+  await expect.poll(() => dark(page)).toBe(true);
+  expect(await source(app)).toBe('dark');
+  await expect.poll(() => page.locator('.brand-mark').evaluate((image: HTMLImageElement) => image.currentSrc)).toContain('/mark-dark');
+  const darkBackground = await background();
+  await shot(page, '16-theme-dark-settings');
+
+  await choice('Light').check();
+  await expect.poll(() => dark(page)).toBe(false);
+  expect(await source(app)).toBe('light');
+  expect(await background()).not.toBe(darkBackground);
+  await expect(choice('Light')).toBeChecked();
+
+  await choice('Dark').check();
+  await expect.poll(() => dark(page)).toBe(true);
+  await app.close();
+
+  const again = await launch(profile, google);
+  try {
+    expect(await source(again)).toBe('dark');
+    const window = await again.firstWindow();
+    await window.emulateMedia({ colorScheme: null });
+    expect(await dark(window)).toBe(true);
+    expect(await again.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]!.getBackgroundColor())).toBe('#13151C');
+    await window.getByRole('button', { name: 'Explore demo' }).click();
+    await window.getByRole('button', { name: 'Settings' }).click();
+    await expect(window.getByRole('radio', { name: 'Dark', exact: true })).toBeChecked();
+  } finally {
+    await again.close();
+  }
 });
 
 test('fits smaller windows without sideways scrolling', async ({ app, page }) => {
