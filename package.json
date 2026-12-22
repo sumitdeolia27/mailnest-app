@@ -1,0 +1,30 @@
+{
+  "name": "mailnest",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Desktop Gmail client with expandable service and topic groups",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "npm run dev -w @mailnest/desktop",
+    "start": "npm run build && npm run preview -w @mailnest/desktop",
+    "build": "npm run build -w @mailnest/desktop",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "test:e2e": "npm run build && playwright test",
+    "package": "npm run build && npm run package -w @mailnest/desktop"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@types/node": "24.19.5",
+    "axe-core": "4.14.1",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2"
+  }
+}

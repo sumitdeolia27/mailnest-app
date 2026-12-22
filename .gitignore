@@ -1,0 +1,16 @@
+node_modules/
+out/
+dist/
+release/
+test-results/
+playwright-report/
+*.log
+.env
+.env.*
+!.env.example
+client_secret*.json
+google-client.local.json
+credentials*.json
+token*.json
+*.sqlite
+*.sqlite-*
