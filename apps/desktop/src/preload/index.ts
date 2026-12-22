@@ -27,6 +27,8 @@ const api: MailNestApi = {
   setKeepAllMail: (request) => ipcRenderer.invoke(CHANNELS.accountKeepAll, request),
   setShowCodes: (request) => ipcRenderer.invoke(CHANNELS.accountShowCodes, request),
   copyCode: (request) => ipcRenderer.invoke(CHANNELS.codeCopy, request),
+  theme: () => ipcRenderer.invoke(CHANNELS.appTheme),
+  setTheme: (request) => ipcRenderer.invoke(CHANNELS.appSetTheme, request),
   onChanged: (listener) => {
     // The event object is not passed on, so the page gets no way to reach Electron.
     const forward = () => listener();
