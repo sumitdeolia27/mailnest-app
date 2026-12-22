@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MailNest</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <!-- Shown from the first paint until the first screen is ready. src/lib/splash.ts takes it away. -->
+    <div id="splash" class="splash" role="status">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="./src/assets/mark-dark.png" />
+        <img class="splash-mark" src="./src/assets/mark-light.png" alt="" decoding="sync" />
+      </picture>
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="./src/assets/wordmark-dark.png" />
+        <img class="splash-name" src="./src/assets/wordmark-light.png" alt="" decoding="sync" />
+      </picture>
+      <span class="splash-bar"><span></span></span>
+      <span class="sr-only">Opening MailNest</span>
+    </div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
