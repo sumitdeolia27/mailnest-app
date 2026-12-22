@@ -1,0 +1,41 @@
+{
+  "fixtureNotice": "Synthetic email only. Domains ending .example are fictional. Adds cases the base fixture does not cover: stars, archived mail, attachments, a look-alike domain, an unlisted support address, and one or two messages for each sidebar view.",
+  "senderNames": {
+    "security@login-notify.example": "Login Notify",
+    "account@valorant.example": "Valorant",
+    "receipts@riot-billing.example": "Riot Billing",
+    "orders@zepto.example": "Zepto",
+    "office@university.example": "University Office"
+  },
+  "labels": {
+    "m2": ["important"],
+    "m4": ["purchase"],
+    "m5": ["purchase"],
+    "x1": ["important"],
+    "x5": ["purchase"],
+    "x6": ["purchase"],
+    "n1": ["purchase"],
+    "n2": ["purchase"]
+  },
+  "messages": [
+    { "id": "x1", "threadId": "tx1", "fromName": "Campus Library", "from": "desk@library.example", "subject": "Two books are due on 22 December", "receivedAt": "2026-12-20T14:25:00+05:30", "unread": false, "starred": true, "body": "Two of your borrowed books are due on 22 December. You can return them at the front desk until 18:00." },
+    { "id": "x2", "threadId": "tx2", "fromName": "Valorant Rewards", "from": "support@valorant.example.claim-prize.example", "subject": "You have won free points", "receivedAt": "2026-12-19T11:02:00+05:30", "unread": true, "body": "This sample imitates a look-alike sender. Its address only starts with the Valorant domain, so MailNest leaves it out of the Valorant group." },
+    { "id": "x3", "threadId": "tx3", "fromName": "Zepto Support", "from": "help@zepto-care.example", "subject": "Your refund request was received", "receivedAt": "2026-12-17T13:40:00+05:30", "unread": true, "body": "We have your refund request. This sender is not in the Zepto group yet. Select the message in the list and choose Add to group to correct that." },
+    { "id": "x4", "threadId": "tx4", "fromName": "Nila Rao", "from": "nila.rao@mail.example", "subject": "Weekend trek plan", "receivedAt": "2026-12-16T19:05:00+05:30", "unread": false, "starred": true, "body": "Here is the route for Saturday. We start at 06:30 from the east gate. Bring water and a light jacket.", "attachments": [{ "id": "a1", "filename": "route-map.pdf", "mimeType": "application/pdf", "sizeBytes": 418304 }] },
+    { "id": "x5", "threadId": "tx5", "fromName": "City Power", "from": "bills@citypower.example", "subject": "Your December electricity bill", "receivedAt": "2026-12-14T08:15:00+05:30", "unread": false, "body": "Your December bill is ready. This is a fictional bill for demonstration.", "attachments": [{ "id": "a2", "filename": "december-bill.pdf", "mimeType": "application/pdf", "sizeBytes": 96256 }] },
+    { "id": "x6", "threadId": "tx6", "fromName": "Rail Desk", "from": "tickets@rail.example", "subject": "Booking confirmed for 27 December", "receivedAt": "2026-12-13T21:48:00+05:30", "unread": false, "body": "Your fictional booking for 27 December is confirmed. Coach and seat details will follow." },
+    { "id": "x7", "threadId": "tx7", "from": "office@university.example", "subject": "Course feedback form is open", "receivedAt": "2026-12-11T10:30:00+05:30", "unread": true, "body": "The feedback form for this semester is open until Friday." },
+    { "id": "x8", "threadId": "tx8", "from": "account@valorant.example", "subject": "Welcome to your account", "receivedAt": "2026-11-02T10:15:00+05:30", "unread": false, "inInbox": false, "body": "Your fictional account was created. This message is archived, so it appears in All mail but not in the inbox." },
+    { "id": "s1", "threadId": "tx4", "fromName": "You", "from": "you@mailbox.example", "to": "nila.rao@mail.example", "subject": "Re: Weekend trek plan", "receivedAt": "2026-12-16T20:12:00+05:30", "unread": false, "inInbox": false, "labels": ["sent"], "body": "Sounds good. I will bring the first-aid kit and meet you at the east gate at 06:15." },
+    { "id": "s2", "threadId": "ts2", "fromName": "You", "from": "you@mailbox.example", "to": "office@university.example", "subject": "Project slides for the review", "receivedAt": "2026-12-19T17:20:00+05:30", "unread": false, "inInbox": false, "labels": ["sent"], "body": "Please find my slides for the upcoming review attached.", "attachments": [{ "id": "a3", "filename": "review-slides.pdf", "mimeType": "application/pdf", "sizeBytes": 2310144 }] },
+    { "id": "d1", "threadId": "td1", "fromName": "You", "from": "you@mailbox.example", "to": "office@university.example", "subject": "Question about the review date", "receivedAt": "2026-12-21T18:05:00+05:30", "unread": false, "inInbox": false, "labels": ["draft"], "body": "Hello, could you confirm whether the review is on Tuesday or" },
+    { "id": "z1", "threadId": "tz1", "fromName": "Campus Library", "from": "desk@library.example", "subject": "Renew your library card", "receivedAt": "2026-12-09T12:00:00+05:30", "unread": false, "inInbox": false, "labels": ["snoozed"], "body": "Your library card expires on 31 December. You can renew it at the front desk." },
+    { "id": "c1", "threadId": "tc1", "fromName": "You", "from": "you@mailbox.example", "to": "nila.rao@mail.example", "subject": "Happy new year", "receivedAt": "2026-12-20T09:00:00+05:30", "unread": false, "inInbox": false, "labels": ["scheduled"], "body": "Happy new year! See you at the reunion." },
+    { "id": "j1", "threadId": "tj1", "fromName": "Parcel Check", "from": "notice@parcel-check.example", "subject": "Your parcel is on hold", "receivedAt": "2026-12-18T04:31:00+05:30", "unread": true, "inInbox": false, "labels": ["spam"], "body": "This is a fictional spam message. It appears only in Spam." },
+    { "id": "b1", "threadId": "tb1", "fromName": "Play News", "from": "news@playnews.example", "subject": "This week in games", "receivedAt": "2026-12-15T07:45:00+05:30", "unread": false, "inInbox": false, "labels": ["bin"], "body": "This is a fictional newsletter that was moved to the bin." }
+  ],
+  "arrivals": [
+    { "id": "n1", "threadId": "tn1", "from": "receipts@riot-billing.example", "subject": "Refund issued", "unread": true, "body": "A fictional refund was issued to your original payment method." },
+    { "id": "n2", "threadId": "tn2", "from": "orders@zepto.example", "subject": "Order delivered", "unread": true, "body": "Your example order was delivered." }
+  ]
+}

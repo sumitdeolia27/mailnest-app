@@ -1,0 +1,16 @@
+{
+ "fixtureNotice":"Synthetic email only. Domains ending .example are fictional. No real OTP or personal mailbox content.",
+ "timezone":"Asia/Kolkata",
+ "groups":[
+ {"id":"g1","name":"Valorant","domains":["valorant.example","riot-billing.example","login-notify.example"]},
+ {"id":"g2","name":"Zepto","domains":["zepto.example"]}
+ ],
+ "messages":[
+ {"id":"m1","threadId":"t1","from":"security@login-notify.example","subject":"Verification notification","receivedAt":"2026-12-21T20:45:00+05:30","unread":true,"groupId":"g1","body":"A verification notification was sent. No verification code is included in demo data."},
+ {"id":"m2","threadId":"t2","from":"office@university.example","subject":"Project review reminder","receivedAt":"2026-12-21T20:10:00+05:30","unread":true,"groupId":null,"body":"Please prepare your project presentation for the upcoming review."},
+ {"id":"m3","threadId":"t3","from":"account@valorant.example","subject":"New account sign-in","receivedAt":"2026-12-20T09:12:00+05:30","unread":false,"groupId":"g1","body":"An account sign-in notification was recorded."},
+ {"id":"m4","threadId":"t4","from":"orders@zepto.example","subject":"Order received","receivedAt":"2026-12-19T18:30:00+05:30","unread":false,"groupId":"g2","body":"Your example order has been received."},
+ {"id":"m5","threadId":"t5","from":"receipts@riot-billing.example","subject":"Payment receipt","receivedAt":"2026-12-18T16:05:00+05:30","unread":false,"groupId":"g1","body":"Thank you. This is a fictional receipt for demonstration."}
+ ],
+ "expected":{"groupedRows":["g1","m2","g2"],"g1Children":["m1","m3","m5"],"g1Unread":1}
+}
