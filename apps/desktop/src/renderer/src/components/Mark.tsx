@@ -5,7 +5,7 @@ import markLight from '../assets/mark-light.png';
 import wordmarkDark from '../assets/wordmark-dark.png';
 import wordmarkLight from '../assets/wordmark-light.png';
 
-/** The dark versions show when Windows apps are set to dark, the same switch the colours follow. */
+/** The dark versions show whenever MailNest is dark, by choice in Settings or by following Windows, like the colours. */
 const DARK = '(prefers-color-scheme: dark)';
 
 function Themed({ light, dark, alt, className }: { light: string; dark: string; alt: string; className: string }) {
